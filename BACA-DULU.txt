@@ -1,0 +1,173 @@
+===========================================================
+   NMS MONITOR NETWORK  —  BACA DULU (PENTING)
+   by SODIK GAGEGO — WA 0816794650 / FB SODIK GAGEGO
+===========================================================
+
+-----------------------------------------------------------
+1) LOGIN PERTAMA
+-----------------------------------------------------------
+   User     : ADMIN
+   Password : 1234
+
+   * Berlaku untuk INSTALL BARU (folder "data" masih kosong).
+   * SEGERA ganti password di:  ⚙ Pengaturan -> 👤 Akun
+   * Install LAMA yang sudah dipakai: password = yang sudah
+     kamu simpan. UPDATE TIDAK mereset login.
+   * Lupa password admin? Lihat bagian 6.
+
+-----------------------------------------------------------
+2) FITUR VERSI TERBARU (v3.10)
+-----------------------------------------------------------
+   - Dashboard monitor PPPoE & Static (online/offline, trafik,
+     uptime, IP, MAC, paket) — tampilan web & HP terpisah.
+   - Widget bisa diatur: CPU/suhu/volt, Trafik, Ping Internet,
+     Uptime 24/7, Monitor Bandwidth, Kesehatan, DC Hari Ini.
+   - Integrasi OLT (SNMP) redaman ONU — 28 preset merk EPON/GPON
+     + Auto + "Scan Dalam" (temukan OID merk apa pun kecuali ZTE).
+   - Monitor SFP: bisa BANYAK MikroTik/CRS (maks 10), hasil
+     redaman RX/TX per MikroTik.  [lisensi berbayar]
+   - Diagnosis Kesehatan: PPPoE paling sering DC (harian/mingguan/
+     bulanan), cek Uptime IP, pemakaian Bandwidth terbanyak — grafik.
+   - Menu ISOLIR tersendiri: generator config MikroTik (paste ke
+     New Terminal) + halaman isolir HTML bisa diunduh. [berbayar]
+   - Widget Setting (menu sendiri): atur Ping Internet, Uptime,
+     Monitor Bandwidth, Notifikasi.
+   - Buat/Hapus akun PPPoE langsung dari aplikasi, atur paket.
+   - Merek sendiri: ganti Nama, Logo, Ikon aplikasi + APK Android.
+   - Multi-user Viewer (lihat saja) + filter lokasi.
+
+-----------------------------------------------------------
+3) CARA INSTALL
+-----------------------------------------------------------
+ A. WINDOWS
+    1. Pasang Node.js dulu (https://nodejs.org — versi LTS).
+    2. Extract NMS-FIBER-TRANS-NET.zip (klik kanan > Extract All).
+    3. Masuk folder "nms-fiber-trans-net", klik 2x: START-WINDOWS.bat
+    4. Buka browser:  http://localhost:8088   (ADMIN / 1234)
+    * Ganti port: buka CMD di folder itu, ketik:  set PORT=5050 & node server.js
+
+ B. ARMBIAN / STB (Linux)  —  SATU PERINTAH (disarankan)
+    1. Pakai WinSCP: upload NMS-FIBER-TRANS-NET.zip ke /root
+       (cukup upload, TIDAK perlu extract manual).
+    2. WinSCP -> menu Commands -> Open Terminal.
+    3. Tempel SATU baris ini, Enter:
+
+       cd /root && apt-get install -y unzip && unzip -o NMS-FIBER-TRANS-NET*.zip && cd nms-fiber-trans-net && bash install.sh
+
+    4. Otomatis: extract + pasang Node.js + bikin service auto-nyala
+       tiap STB hidup. Buka:  http://IP-STB:8088   (ADMIN / 1234)
+    * Ganti port:  PORT=5050 bash install.sh
+    * Perintah lain:
+        systemctl status pppoe-monitor
+        systemctl restart pppoe-monitor
+        journalctl -u pppoe-monitor -f
+
+ C. CASA OS (STB CasaOS)
+    1. Buka Terminal CasaOS (di dashboard CasaOS ada menu Terminal),
+       atau SSH ke STB pakai PuTTY/WinSCP (user: root).
+    2. Upload NMS-FIBER-TRANS-NET.zip ke /root (via WinSCP), lalu
+       jalankan perintah SATU BARIS yang sama seperti bagian B di atas.
+    3. Aplikasi jalan sebagai service & auto-nyala. Buka:
+         http://IP-STB:8088
+    * CasaOS tetap bisa dipakai seperti biasa; aplikasi ini jalan
+      sendiri di port 8088 (bukan lewat app store CasaOS).
+    * Alternatif Docker: ada file docker-compose.yml bila ingin
+      menjalankan via Docker (opsional, untuk yang paham Docker).
+
+ D. PROXMOX (VE)
+    1. Buat CONTAINER LXC baru (template Debian 12 / Ubuntu 22.04),
+       beri IP statis, start container.
+    2. Masuk ke console container:  di Proxmox pilih container ->
+       ">_ Console", atau dari node:  pct enter <ID-CONTAINER>
+       (atau SSH ke IP container, user: root).
+    3. Upload NMS-FIBER-TRANS-NET.zip ke /root (via WinSCP/scp), lalu
+       tempel perintah SATU BARIS ini di console, Enter:
+
+       cd /root && apt-get update && apt-get install -y unzip && unzip -o NMS-FIBER-TRANS-NET*.zip && cd nms-fiber-trans-net && bash install.sh
+
+    4. Aplikasi jalan sebagai service & auto-nyala. Buka:
+         http://IP-CONTAINER:8088   (ADMIN / 1234)
+    * Bisa juga pakai VM (Debian/Ubuntu) — caranya sama seperti Armbian.
+    * Ganti port:  PORT=5050 bash install.sh
+
+-----------------------------------------------------------
+4) AKSES DARI HP / APK
+-----------------------------------------------------------
+   Browser HP:  http://IP-STB:8088
+   APK Android: unduh dari  ⚙ Pengaturan -> 🎨 Tema -> Download APK
+   (di APK, isi alamat server, contoh: IP-SERVER:8088)
+
+-----------------------------------------------------------
+5) ⚠️ PENTING — AMANKAN AKUN MIKROTIK
+-----------------------------------------------------------
+   Aplikasi butuh user API MikroTik. Agar AMAN:
+   - JANGAN pakai user "admin" bawaan untuk aplikasi. BUAT USER KHUSUS:
+       /user add name=nms group=full password=KATA-SANDI-KUAT
+     (atau group read-only bila hanya untuk monitor; tapi untuk
+      Buat PPPoE/Isolir perlu hak tulis).
+   - Pakai PASSWORD KUAT (huruf besar/kecil + angka + simbol).
+   - Batasi API hanya dari IP STB:
+       /ip service set api address=IP-STB/32
+     (dan set api-ssl bila pakai SSL).
+   - JANGAN buka port API (8728) ke internet. Untuk remote, pakai
+     VPN (WireGuard/L2TP) — jangan port-forward API ke publik.
+   - Matikan service yang tidak dipakai:
+       /ip service disable telnet,ftp,www,api-ssl  (sesuaikan)
+   - Ganti password admin MikroTik bawaan, dan ganti pula password
+     ADMIN aplikasi ini (login awal 1234) sesegera mungkin.
+
+-----------------------------------------------------------
+6) LUPA PASSWORD ADMIN
+-----------------------------------------------------------
+   - Hubungi SODIK GAGEGO (WA 0816794650), sebutkan APP ID
+     (lihat di  ⚙ -> Aplikasi).
+   - Anda akan diberi "Master Login" untuk masuk darurat.
+   - Login: User = ADMIN (bebas), Password = master yang diberikan.
+   - Setelah masuk, segera ganti password di menu  👤 Akun.
+
+-----------------------------------------------------------
+7) UPDATE / UPGRADE
+-----------------------------------------------------------
+   - Lewat aplikasi:  ⚙ -> Update -> pilih file UPDATE-NMS-xxx.zip
+   - File UPDATE hanya mengganti berkas aplikasi; DATA & SETELAN
+     (folder "data") TETAP AMAN, tidak ketimpa.
+   - JANGAN hapus folder "data" — semua setelan ada di situ.
+   - Bisa kembali ke versi sebelumnya:  ⚙ -> Update -> Kembalikan.
+
+-----------------------------------------------------------
+8) FITUR ISOLIR (putus sementara pelanggan)
+-----------------------------------------------------------
+   Menu:  ⚙ -> 🔒 Isolir   (khusus lisensi berbayar)
+   - Ketik nama akun -> ISOLIR. IP masuk ke address-list MikroTik.
+   - "Config Isolir": isi Nama Address-List + IP akses + Port,
+     tekan "Simpan & Buat Config" -> dapat SCRIPT MikroTik, paste
+     ke New Terminal (mengarahkan trafik mereka ke halaman isolir).
+   - "Halaman Isolir (HTML)": atur judul/pesan/WA -> Download
+     isolir.html, taruh di server/STB pada IP:Port tujuan.
+
+-----------------------------------------------------------
+9) LISENSI & CARA BELI
+-----------------------------------------------------------
+   GRATIS : 1 MikroTik + 1 OLT
+   Berbayar:
+     - 2 MikroTik + 2 OLT  .... Rp 150.000
+     - 5 MikroTik + 5 OLT  .... Rp 250.000
+     - 10 MikroTik + 10 OLT ... Rp 500.000
+     - Unlimited NAS .......... Rp 800.000
+
+   ⭐ PRE ORDER: STB ARMBIAN + LISENSI NAS UNLIMITED .... Rp 1.000.000
+      (STB siap pakai + aplikasi terpasang + lisensi Unlimited.
+       Tinggal colok & isi IP MikroTik.)
+      + Fitur ZERO TRUST terpasang: remote router dari mana saja, tanpa
+        langganan IP Publik, ZeroTier, dan WireGuard.
+
+   Cara beli lisensi (tanpa STB):
+     1. Buka  ⚙ -> Aplikasi, catat / Salin APP ID.
+     2. Kirim APP ID + paket ke WA SODIK GAGEGO (0816794650).
+     3. Dapat KEY -> masukkan di  ⚙ -> Aplikasi -> Aktivasi.
+     4. Bila status belum berubah, RESTART aplikasi.
+   Fitur berbayar: Isolir, Monitor SFP, dan batas MikroTik/OLT.
+
+===========================================================
+   Detail lengkap ada di file:  TUTORIAL-INSTALL.md
+===========================================================

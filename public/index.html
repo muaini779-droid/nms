@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/app.css?v=3350">
+<title>NMS MONITOR NETWORK</title>
+</head>
+<body>
+<script>(function(){try{var t=localStorage.getItem('ppmonTheme')||'';document.body.dataset.theme=t;if(['terang','terang-hangat','terang-ungu'].indexOf(t)>=0)document.body.classList.add('light');if(localStorage.getItem('ppmonAmbient')==='1')document.body.classList.add('ambient');}catch(e){}})();</script>
+<div class="ambient-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<!-- ===== BAR ATAS (hanya HP) ===== -->
+<header class="mbar">
+  <button class="mbar-btn" id="btnDrawer" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div class="mbar-brand"><span class="mbar-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="#fff"/><path d="M1.5 9a15 15 0 0 1 21 0"/></svg></span><b class="mbar-name" id="appNameTop">NMS MONITOR NETWORK</b></div>
+  <button class="mbar-btn" id="btnBellM" aria-label="Pemberitahuan" onclick="document.getElementById('btnBell').click()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.4 7.5 2.4 7.5H3.6S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bell-badge" id="bellBadgeM" hidden></span></button>
+</header>
+
+<!-- ===== SIDEBAR / LACI ===== -->
+<aside class="side" id="side">
+  <div class="side-brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="#fff"/><path d="M1.5 9a15 15 0 0 1 21 0"/></svg></div>
+    <div class="side-brandtxt"><b id="appName">NMS MONITOR NETWORK</b><small>Network Monitoring</small></div>
+  </div>
+
+  <div class="side-sec">MENU</div>
+  <nav class="side-nav">
+    <button class="snav" data-scroll="#widgets" data-title="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>Dashboard</span></button>
+    <button class="snav" data-scroll="#custAnchor" data-title="Pelanggan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg><span>Pelanggan</span></button>
+    <button class="snav" id="btnSfp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M8 8V6M12 8V6M16 8V6M8 18v-2M12 18v-2M16 18v-2"/></svg><span>Monitor SFP</span><span class="snav-lock" id="sfpLock" hidden>🔒</span></button>
+    <button class="snav" id="btnDiag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 6 4-14 2 8h6"/></svg><span>Diagnosis Jaringan</span></button>
+    <button class="snav" id="btnSgen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg><span>Script Generator</span></button>
+  </nav>
+
+  <div class="side-sec">AKSI</div>
+  <nav class="side-nav">
+    <button class="snav" id="btnWidgetSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M17 14v6M14 17h6"/></svg><span>Widget Setting</span></button>
+    <button class="snav" id="btnZt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span>Zero Trust Tunneling</span></button>
+    <button class="snav" id="btnTheme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg><span>Tema &amp; Warna</span></button>
+    <button class="snav" id="btnInstall" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11"/><path d="M8 11l4 4 4-4"/><path d="M5 20h14"/></svg><span>Pasang Aplikasi</span></button>
+    <button class="snav" id="btnSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></button>
+    <button class="snav" id="btnAbout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span>Aplikasi &amp; Lisensi</span></button>
+  </nav>
+
+  <div class="side-foot">
+    <span class="role-chip" id="roleChip" hidden></span>
+    <button class="snav danger" id="btnLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v9"/><path d="M6.4 6.8a8 8 0 1 0 11.2 0"/></svg><span>Keluar</span></button>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<!-- ===== AREA KERJA ===== -->
+<div class="work">
+  <header class="work-head">
+    <button class="side-toggle" id="btnSideToggle" aria-label="Sembunyikan/Tampilkan menu" title="Sembunyikan/Tampilkan menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="wh-left">
+      <h1 class="wh-title" id="whTitle">Dashboard</h1>
+      <span class="wh-clock" id="clock">—</span>
+      <button type="button" class="wh-ver" id="verChip" hidden></button>
+    </div>
+    <button class="wh-bell" id="btnBell" aria-label="Pemberitahuan" title="Pemberitahuan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.4 7.5 2.4 7.5H3.6S6 15 6 9"/><path d="M10.3 20a1.9 1.9 0 0 0 3.4 0"/></svg><span class="bell-badge" id="bellBadge" hidden></span></button>
+  </header>
+
+  <div class="loc-bar" id="locBar" hidden></div>
+  <nav class="router-tabs" id="routerTabs"></nav>
+
+  <main id="main">
+    <div class="wtools">
+      <span class="wt-label">🧩 Widget</span>
+      <button class="wt-btn" id="btnAddWidget">＋ Tambah</button>
+      <button class="wt-btn" id="btnSaveWidget">💾 Simpan</button>
+      <button class="wt-btn" id="btnResetWidget">↺ Reset</button>
+    </div>
+    <section class="widgets" id="widgets"></section>
+
+    <div class="sec-title" id="custAnchor"><b>Pelanggan</b><span class="sec-line"></span></div>
+    <section class="counts">
+      <button class="cnt all active" data-f="all"><span>Total</span><b id="cAll">0</b></button>
+      <button class="cnt on" data-f="on"><span><i class="dot"></i>Online</span><b id="cOn">0</b></button>
+      <button class="cnt off" data-f="off"><span><i class="dot"></i>Offline</span><b id="cOff">0</b></button>
+    </section>
+
+    <div class="typefilter" id="typeFilter">
+      <button data-t="all" class="active">Semua</button>
+      <button data-t="pppoe">PPPoE</button>
+      <button data-t="static">Static</button>
+    </div>
+    <div class="findbar">
+      <span class="fb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg></span>
+      <input id="q" type="search" placeholder="Cari nama / tampilan / IP / catatan...">
+      <select id="sort">
+        <option value="name">Nama A-Z</option>
+        <option value="on">Online dulu</option>
+        <option value="off">Offline terbaru dulu</option>
+        <option value="dl">Download terbesar</option>
+      </select>
+    </div>
+    <div class="typefilter rxfilter" id="rxFilter" style="display:none">
+      <button data-rx="all" class="active">Semua redaman</button>
+      <button data-rx="good">🟢 Baik</button>
+      <button data-rx="warn">🟡 Waspada</button>
+      <button data-rx="bad">🔴 Buruk</button>
+      <button data-rx="los">⚫ LOS/Offline</button>
+    </div>
+
+    <div id="routerErr" class="router-err" hidden></div>
+    <section class="list" id="list"></section>
+    <div class="pager" id="pager"></div>
+    <footer class="appftr">NMS BY SODIK GAGEGO @2027</footer>
+  </main>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet">
+    <div class="sheet-head"><b id="mTitle">Pengaturan</b><button class="icon-btn" id="mClose">✕</button></div>
+    <div class="sheet-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- menu tambah widget -->
+<div class="theme-pop" id="addWidgetPop" hidden><div class="tp-head">Tambah Widget</div><div id="addWidgetList"></div></div>
+
+<div class="theme-pop notif-pop" id="notifPop" hidden><div class="np-head"><b>Pemberitahuan</b><button class="np-set" id="npSound" style="margin-left:auto">🔊 Suara</button><button class="np-set" id="npSettings">Pengaturan</button></div><div id="npPerm"></div><div class="np-list" id="npList"></div></div>
+<div class="theme-pop" id="themePop" hidden>
+  <div class="tp-head">Tema Gelap</div>
+  <div class="tp-grid">
+    <button data-theme="" class="sw" style="--a:#2b6bff;--b:#00b8d9"><span></span>Biru</button>
+    <button data-theme="ungu" class="sw" style="--a:#8a5cff;--b:#b06bff"><span></span>Ungu</button>
+    <button data-theme="tosca" class="sw" style="--a:#00bcd4;--b:#3be0ff"><span></span>Tosca</button>
+    <button data-theme="pink" class="sw" style="--a:#ff4d8d;--b:#ff8a5c"><span></span>Pink</button>
+    <button data-theme="hijau" class="sw" style="--a:#10b981;--b:#34d399"><span></span>Hijau</button>
+    <button data-theme="oranye" class="sw" style="--a:#ff8c1a;--b:#ffb703"><span></span>Oranye</button>
+  </div>
+  <div class="tp-head">Tema Terang</div>
+  <div class="tp-grid">
+    <button data-theme="terang" class="sw lt" style="--a:#2b6bff;--b:#00a7c4"><span></span>Terang</button>
+    <button data-theme="terang-hangat" class="sw lt" style="--a:#ff8c1a;--b:#ffb703"><span></span>Hangat</button>
+    <button data-theme="terang-ungu" class="sw lt" style="--a:#7c4dff;--b:#b06bff"><span></span>Lavender</button>
+  </div>
+  <div class="amb-row"><b>✨ Animasi ambient</b><div class="amb-sw" id="ambSw"></div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="/app.js?v=3350"></script>
+<script>
+(function(){
+  var body=document.body;
+  function close(){body.classList.remove('drawer-open');}
+  var bd=document.getElementById('btnDrawer'); if(bd)bd.addEventListener('click',function(){body.classList.toggle('drawer-open');});
+  var sc=document.getElementById('scrim'); if(sc)sc.addEventListener('click',close);
+  // Desktop: sembunyikan/tampilkan sidebar
+  var bt=document.getElementById('btnSideToggle');
+  try{ if(localStorage.getItem('sideCollapsed')==='1') body.classList.add('side-collapsed'); }catch(e){}
+  if(bt)bt.addEventListener('click',function(){ body.classList.toggle('side-collapsed'); try{localStorage.setItem('sideCollapsed',body.classList.contains('side-collapsed')?'1':'0');}catch(e){} });
+  var side=document.getElementById('side');
+  if(side)side.addEventListener('click',function(e){
+    var s=e.target.closest('[data-scroll]');
+    if(s){var t=document.querySelector(s.getAttribute('data-scroll'));
+      if(t){var y=t.getBoundingClientRect().top+window.pageYOffset-72;window.scrollTo({top:y,behavior:'smooth'});}
+      var wt=document.getElementById('whTitle'); if(wt&&s.dataset.title)wt.textContent=s.dataset.title;
+      side.querySelectorAll('.snav').forEach(function(n){n.classList.remove('cur');}); s.classList.add('cur');
+    }
+    if(e.target.closest('button')) close();
+  });
+  // cermin badge pemberitahuan ke tombol HP
+  var bb=document.getElementById('bellBadge'),bbm=document.getElementById('bellBadgeM');
+  if(bb&&bbm&&'MutationObserver'in window){new MutationObserver(function(){bbm.hidden=bb.hidden;bbm.textContent=bb.textContent;}).observe(bb,{attributes:true,childList:true,characterData:true,subtree:true});}
+  // cermin NAMA & LOGO (bisa diganti) ke bar atas HP
+  var an=document.getElementById('appName'),ant=document.getElementById('appNameTop');
+  var lg=document.querySelector('.side .logo'),lgm=document.querySelector('.mbar-logo');
+  function syncBrand(){ if(ant&&an)ant.textContent=an.textContent; if(lgm&&lg)lgm.innerHTML=lg.innerHTML; }
+  syncBrand();
+  if('MutationObserver'in window){
+    if(an)new MutationObserver(syncBrand).observe(an,{childList:true,characterData:true,subtree:true});
+    if(lg)new MutationObserver(syncBrand).observe(lg,{childList:true,attributes:true,subtree:true});
+  }
+})();
+</script>
+</body>
+</html>

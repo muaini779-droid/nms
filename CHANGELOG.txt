@@ -1,0 +1,577 @@
+-----------------------------------------------------------
+v3.33.1  —  perapihan teks & dokumentasi internal
+-----------------------------------------------------------
++ Pembersihan teks bantuan & dokumentasi agar lebih ringkas.
+  (Tak ada perubahan fitur; data & pengaturan tetap aman.)
+
+-----------------------------------------------------------
+v3.33.0  —  2FA via scan QR (di menu Akun)
+-----------------------------------------------------------
++ Aktifkan 2FA cukup SCAN QR CODE di menu Akun — tak perlu ketik
+  kunci manual lagi (kunci manual tetap ada sebagai cadangan di
+  bawah QR, klik "Tidak bisa scan?").
++ QR dibuat DI DALAM aplikasi secara offline — kunci rahasia tidak
+  dikirim ke layanan luar mana pun, tak butuh internet.
++ Langkah: Akun → ① Buat Kunci → di HP: Authenticator ＋ →
+  "Scan a QR code" → arahkan ke layar → ketik 6 digit → Aktifkan.
+
+-----------------------------------------------------------
+v3.32.0  —  Panduan 2FA, peringatan akun, & pengerasan
+-----------------------------------------------------------
++ Menu "Sinkron Billing" dihapus dari Pengaturan. Sinkron titik
+  lokasi (Maps), alamat & catatan ke komentar PPPoE TETAP jalan
+  otomatis (tak hilang saat install ulang).
++ Form MikroTik: peringatan tegas agar memakai akun API hak
+  READ saja + contoh perintah buat user. Jika memakai akun Full,
+  risiko di tangan pengguna (disclaimer tanggung jawab).
++ Menu Akun: panduan lengkap mengaktifkan 2FA Google Authenticator
+  langsung di aplikasi (buat kunci → salin → ketik kode → aktif),
+  plus tombol nonaktifkan.
++ Pengerasan keamanan (anti-eksploit):
+  - Header keamanan di semua respon (anti-clickjacking/sniffing:
+    X-Frame-Options, X-Content-Type-Options, Referrer-Policy).
+  - Penyajian file publik diperketat (anti path-traversal).
+  - Ping diperketat (host tak boleh diawali '-').
+  - (Sudah ada sebelumnya: jeda 0,8 dtk saat login salah, token
+    sesi 256-bit HttpOnly, batas ukuran kiriman, updater tolak
+    jalur '..' & lindungi folder data.)
+
+-----------------------------------------------------------
+v3.31.0  —  Enkripsi data sensitif (anti-curi dari STB)
+-----------------------------------------------------------
++ File config.json kini DIENKRIPSI di disk (AES-256-GCM).
+  Isi yang dilindungi: IP MikroTik, IP OLT, username, password,
+  community SNMP, secret 2FA — semua jadi teks acak.
++ Kalau file data/ dicuri dari STB, disalin ke komputer/HP lain,
+  atau ditempel ke AI -> GAGAL dibuka (tak terbaca).
++ Kunci terikat ke STB ini (machine-id) + file .nmsvault + kunci
+  di dalam program. Di STB asli app membuka otomatis, tak perlu
+  ketik sandi apa pun saat start.
++ Backup otomatis sebelum update juga ikut terenkripsi.
++ Migrasi otomatis: config lama (plaintext) langsung dienkripsi
+  saat aplikasi pertama kali dijalankan versi ini.
++ Aman: kalau kunci tak cocok (pindah mesin / .nmsvault hilang),
+  app TIDAK menimpa data lama — tampil pesan jelas untuk pemulihan.
+
+  PENTING untuk PINDAH STB / ganti kartu SD:
+  - Backup lewat tombol "Backup Data" di aplikasi (file unduhan
+    ini TIDAK terikat mesin, bisa di-restore di STB baru).
+  - Jangan hanya menyalin data/ antar-mesin: tak akan terbaca.
+  - Simpan file .nmsvault (di folder aplikasi) kalau mau tetap
+    pakai config yang sama di mesin yang sama.
+
+-----------------------------------------------------------
+v3.30.1  —  Keamanan 2 Langkah (2FA) untuk login admin
+-----------------------------------------------------------
++ Verifikasi 2 langkah (2FA) opsional untuk login ADMIN.
+  Pakai aplikasi Authenticator (Google Authenticator / Authy).
++ Aktifkan/nonaktifkan lewat halaman: ip-stb:PORT/2fa-setup.html
+  (harus login admin dulu). Cukup ketik KUNCI ke Authenticator,
+  tak perlu internet / scan QR.
++ Saat 2FA aktif: login admin wajib password + kode 6 digit.
+  Akun View/visitor tidak terpengaruh (tetap hanya-lihat).
+
+-----------------------------------------------------------
+v3.30.0  —  lebih tahan banting (Armbian / Windows / Proxmox)
+-----------------------------------------------------------
++ Pesan jelas kalau PORT sudah dipakai aplikasi lain.
++ Peringatan jelas kalau file server.js rusak/terpotong saat upload
+  (tidak lagi "diam-diam mati" lalu di-restart terus).
++ Simpan file anti-gagal: error tulis dicatat di log, tak bikin crash.
++ Error satu request tidak lagi mematikan seluruh aplikasi.
++ Log start menampilkan Platform + versi Node + versi aplikasi.
+  (semua fitur v3.28.x tetap: remote/domain, grafik, isolir, dll.)
+
+===========================================================
+  NMS FIBER TRANS NET — CATATAN PERUBAHAN (CHANGELOG)
+  by SODIK GAGEGO — WA 0816794650
+  Cara update: ⚙ Pengaturan → Update → pilih file UPDATE-NMS-xxx.zip
+  (Dari versi lama mana pun cukup 1x update langsung ke versi terbaru.
+   Data & setelan tidak hilang — folder "data" tetap aman.)
+===========================================================
+
+-----------------------------------------------------------
+v3.28.1  —  TENTANG APLIKASI & KEAMANAN
+-----------------------------------------------------------
++ Menu Aplikasi & Lisensi: keterangan pembuatan aplikasi,
+  penjelasan keamanan, dan saran pengaturan firewall.
+
+-----------------------------------------------------------
+v3.28.0  —  SINKRON BILLING LEWAT KOMENTAR PPPOE
+-----------------------------------------------------------
++ Maps, alamat, dan catatan akun disimpan di KOMENTAR PPPoE
+  MikroTik, jadi NMS dan Billing membaca data yang sama.
+  Diisi di Billing muncul di NMS, begitu juga sebaliknya.
++ Kolom ALAMAT di Edit akun. Link Google Maps juga diterima.
++ Pengaturan > MikroTik > Sinkron Billing: ON/OFF dan tombol
+  kirim data lama ke MikroTik.
+! User API MikroTik perlu izin write.
+
+-----------------------------------------------------------
+v3.27.0  —  APK BARU 3.9 & POSISI NOTIFIKASI
+-----------------------------------------------------------
++ APK: simpan file (backup, script, halaman isolir) ke folder
+  Download HP, dan bisa memilih file untuk restore/update.
++ APK: server tidak terjangkau 10 detik = keterangan TIMEOUT
+  dan kembali ke menu ubah alamat server.
++ APK: notifikasi online/offline muncul di bar notifikasi HP
+  selama aplikasi berjalan.
+* Popup online/offline kini di pojok kanan atas (HP dan web).
+* Perbaikan layar hitam kosong saat server mati.
+! APK lama harus DIHAPUS dulu sebelum pasang APK 3.9.
+
+-----------------------------------------------------------
+v3.26.0  —  SCRIPT GENERATOR MIKROTIK
+-----------------------------------------------------------
++ Menu SCRIPT GENERATOR di bawah Diagnosis Jaringan.
+  Gratis: Konfigurasi Dasar, Load Balance & Failover, dan
+  Hitung Redaman Splitter.
+  Lisensi: PPPoE Server, Hotspot, VLAN, Port Forwarding,
+  Pengaman Router, WireGuard.
+* Perbaikan: pratinjau halaman isolir kini punya tombol tutup.
+
+-----------------------------------------------------------
+v3.25.0  —  CEK ISOLIR KEMBALI DI MENU BUAT PPPOE
+-----------------------------------------------------------
++ Tab CEK ISOLIR di Pengaturan > Buat PPPoE: cek nama atau IP
+  langsung ke address-list MikroTik, isolir, dan buka isolir.
++ Akun tanpa Remote Address memakai IP yang sedang aktif.
+* Perbaikan: nama address-list yang diganti kini benar dipakai.
+* Perbaikan: gagal isolir tidak lagi tertulis berhasil.
+
+-----------------------------------------------------------
+v3.24.0  —  UPDATE ONLINE LANGSUNG DARI APLIKASI
+-----------------------------------------------------------
++ Menu Update memeriksa versi terbaru di nmsmonitor.my.id dan
+  bisa memasangnya dengan sekali klik.
++ Versi aplikasi tampil di dashboard, di samping tanggal. Menyala
+  kalau ada pembaruan; klik untuk membuka menu Update.
++ Data dicadangkan otomatis di STB sebelum update online.
+
+-----------------------------------------------------------
+v3.23.0  —  TAMPILAN BARU MENU APLIKASI & LISENSI
+-----------------------------------------------------------
++ Kolom lisensi di tengah dengan tampilan baru.
++ Pengingat backup lisensi setelah lisensi dimasukkan.
++ Download APK dipindah ke bawah kolom lisensi.
++ Info cek update terbaru di nmsmonitor.my.id sebelum membeli.
+* Perbaikan: tombol salin ID tidak bekerja di alamat http://IP.
+* Perbaikan: pesan keliru saat kode lisensi salah.
+
+-----------------------------------------------------------
+v3.22.0  —  LONCENG + SUARA, AKUN TEKNISI, PERBAIKAN BUG
+-----------------------------------------------------------
++ Lonceng di pojok kanan atas (PC), popup, dan suara notifikasi.
++ Pemberitahuan pindah ke Pengaturan, di atas Tema.
++ Peringatan backup data sebelum memasang update.
++ Akun Admin punya tombol simpan sendiri. Akun View kini bernama
+  Akun Teknisi (username dan password lama tetap berlaku).
+* Perbaikan: notifikasi berhenti setelah aplikasi restart.
+* Perbaikan: teknisi menerima notifikasi dari lokasi lain.
+* Perbaikan: teknisi baru tanpa password kini ditolak.
+* Ganti password: perangkat lain yang masih login otomatis keluar.
+
+-----------------------------------------------------------
+v3.21.0  —  Remote semua IP lokal + atur uptime langsung di menu
+-----------------------------------------------------------
++ REMOTE IP LOKAL: semua perangkat lokal (CCTV, NAS, ONU, server),
+  semua rentang IP lokal, termasuk jaringan yang terpasang di
+  MikroTik. Mendukung WebSocket (NAS, Proxmox, CasaOS).
++ UPTIME PING SERVER: tambah/hapus server langsung di menunya.
+
+-----------------------------------------------------------
+v3.20.0  —  GRAPHING TRAFIK, PORT CHECKER, UPTIME GAYA KUMA
+-----------------------------------------------------------
++ GRAPHING TRAFIK: grafik harian, mingguan, bulanan dari MikroTik.
+  Pilih maksimal 3 interface langsung di menu itu.
++ PORT CHECKER: cek port IP lokal, ping IP, dan Remote IP Lokal
+  (ketik IP manual; dari luar jaringan perlu Zero Trust ON).
++ UPTIME PING SERVER: detak animasi, status 24 jam & 30 hari,
+  riwayat gangguan, diperbarui otomatis.
+
+-----------------------------------------------------------
+v3.19.0  —  DIAGNOSIS JARINGAN + UPSTREAM DETECTOR
+-----------------------------------------------------------
++ Menu Diagnosis Kesehatan menjadi DIAGNOSIS JARINGAN, berisi:
+  Bandwidth Terbanyak, PPPoE DC Terbanyak, Uptime Ping Server,
+  dan Upstream Detector.
++ UPSTREAM DETECTOR: melacak ISP upstream & transit dari MikroTik,
+  lengkap dengan whois, teman BGP, dan peta bola dunia.
+  Data: RIPEstat (stat.ripe.net), GeoLite2 MaxMind.
+  User API MikroTik perlu izin "test" untuk traceroute.
+
+-----------------------------------------------------------
+v3.18.0  —  Beli lisensi 1x klik ke WhatsApp + info Zero Trust
+-----------------------------------------------------------
++ Menu Aplikasi & Lisensi: KLIK HARGA langsung membuka WhatsApp,
+  pesan otomatis berisi paket, harga, dan ID Aplikasi.
++ Paket STB Armbian: keterangan fitur Zero Trust sudah terpasang
+  (tanpa langganan IP Publik, ZeroTier, dan WireGuard).
+
+-----------------------------------------------------------
+v3.17.0  —  Zero Trust Tunneling pindah ke menu AKSI
+-----------------------------------------------------------
+* Menu Zero Trust Tunneling kini di bilah menu bagian AKSI (☰),
+  tidak lagi di dalam Pengaturan. Hanya tampil untuk ADMIN.
+
+-----------------------------------------------------------
+v3.16.0  —  Menu ZERO TRUST TUNNELING
+-----------------------------------------------------------
++ Remote Router luar jaringan kini punya menu sendiri:
+  Pengaturan → Zero Trust Tunneling, lengkap dengan peringatan
+  khusus NOC (paham CGNAT, tunneling, coding, API Key Cloudflare).
+
+-----------------------------------------------------------
+v3.15.0  —  Saklar ON/OFF Remote luar jaringan + kunci lisensi
+-----------------------------------------------------------
++ Saklar ON/OFF di Pengaturan → MikroTik → Remote Router luar jaringan.
+  OFF = Buka Router pakai IP lokal (HP harus satu jaringan).
+  ON  = Buka Router bisa juga lewat internet/GSM.
++ Remote luar jaringan khusus versi BERLISENSI. Versi Free tetap bisa
+  Buka Router di jaringan lokal.
+* Tampilan baru langsung terbaca setelah update (tidak tertahan cache).
+
+-----------------------------------------------------------
+v3.14.0  —  Buka Router dari luar jaringan (tanpa IP publik)
+-----------------------------------------------------------
++ Tombol BUKA ROUTER kini bisa dipakai lewat internet/GSM. Halaman
+  router pelanggan diambilkan oleh STB lewat subdomain Cloudflare
+  Tunnel. Atur di Pengaturan → MikroTik → Remote Router dari luar.
++ Dibuka dari IP lokal: tetap langsung ke router seperti biasa.
++ Izin baru akun View: REMOTE ROUTER (bawaan: mati).
+
+-----------------------------------------------------------
+v3.13.0  —  Akun View bisa dicentang + proteksi lisensi + catatan setting
+-----------------------------------------------------------
++ AKUN VIEW kini bisa DICENTANG menu apa saja yang boleh dilihat:
+  Jumlah Pelanggan, Pengaturan, Monitor SFP, Diagnosis. Akun view
+  tetap read-only (tidak bisa mengubah apa pun), tapi sekarang bisa
+  menampilkan / menghapus widget di dashboard-nya sendiri.
+  * "Jumlah Pelanggan": daftar pelanggan TETAP bisa dilihat akun view
+    — centang ini hanya menentukan ANGKA jumlah (Total/Online/Offline
+    & badge tab) ditampilkan (ON) atau disensor jadi ••• (OFF).
++ Tampilan menu AKUN diperbarui — grid centang izin yang rapi.
++ PROTEKSI LISENSI diperkuat: kunci rahasia & validasi lisensi
+  dipindah ke modul terpadat (lib/lic.js) agar lebih sulit dibongkar
+  keygen/AI. (Catatan: ini penghalang, bukan kunci mutlak — untuk
+  pengamanan terkuat gunakan paket STB atau minta versi terkompilasi.)
++ CATATAN REFERENSI ditambahkan di beberapa menu untuk bantu setting.
++ Menu OLT: catatan "jika redaman tidak tampil, cari kode OID OLT Anda"
+  + wajib cek SNMP OLT aktif, community public, akses read/view.
++ CARA INSTALL DI PROXMOX ditambahkan di BACA-DULU & menu Aplikasi,
+  lengkap dengan perintah New Terminal (buat LXC).
+- Petunjuk "tahan untuk geser" di dashboard dihapus (bikin bingung).
+
+-----------------------------------------------------------
+v3.12.0  —  Sidebar desktop bisa disembunyikan + perbaikan
+-----------------------------------------------------------
++ Di komputer/web, bilah menu (sidebar) kini BISA DISEMBUNYIKAN /
+  ditampilkan lewat tombol ☰ di kiri atas (mirip mode HP). Posisi
+  tersimpan otomatis.
+* Pengecekan menyeluruh: semua menu & tab (Dashboard, Monitor SFP,
+  Diagnosis, Widget Setting, Aplikasi, Pengaturan: PPPoE/MikroTik/OLT/
+  Isolir/Tema/Akun/Backup/Update) tampil normal, tidak ada yang blank,
+  tanpa error — di web maupun HP.
+
+
+-----------------------------------------------------------
+v3.11.0  —  Kunci lisensi rapi, menu Aplikasi di sidebar, Backup Data
+-----------------------------------------------------------
++ Menu DIAGNOSIS KESEHATAN kini perlu LISENSI berbayar (seperti SFP).
++ Fitur GANTI NAMA & LOGO (merek) kini perlu LISENSI berbayar.
++ Semua fitur terkunci (Diagnosis, Monitor SFP, Isolir, Ganti Nama):
+  saat diklik, tombol peringatan LANGSUNG ke menu "Aplikasi & Lisensi".
++ Menu "Aplikasi & Lisensi" dipindah ke SIDEBAR (paling bawah "Aksi"),
+  keluar dari dalam Pengaturan.
++ Tab Backup: tambah "Backup Data Aplikasi" (unduh semua setelan ke 1
+  file) + "Restore Data Aplikasi" (pulihkan dari file) — di bawah
+  Backup MikroTik harian. Berguna saat pindah STB / install ulang.
+* Perbaiki tampilan: tulisan paket STB tidak lagi tertutup label PRE ORDER.
+
+
+-----------------------------------------------------------
+v3.10.0  —  Widget Setting, menu rapi, harga & dokumen
+-----------------------------------------------------------
++ "Widget Setting" jadi MENU sendiri di "Aksi" (atur Ping Internet,
+  Uptime, Monitor Bandwidth, Notifikasi). Keluar dari tab Pengaturan.
++ Menu "Diagnosis Kesehatan" dipindah ke bawah "Monitor SFP".
++ Menu Aplikasi: tambah PRE ORDER "STB Armbian + Lisensi NAS Unlimited"
+  Rp 1.000.000 (STB siap pakai + aplikasi + lisensi Unlimited).
+* Harga "Unlimited NAS" (lisensi saja) diubah Rp 1.000.000 -> Rp 800.000.
++ BACA-DULU diperbarui: fitur terbaru, cara install Windows/Armbian/
+  CasaOS, peringatan mengamankan akun MikroTik, dan cara beli.
+
+
+-----------------------------------------------------------
+v3.9.0  —  Monitor SFP banyak MikroTik + Diagnosis Kesehatan
+-----------------------------------------------------------
++ MONITOR SFP kini bisa BANYAK MikroTik/CRS (maks 10). Hasil tiap
+  MikroTik tampil berkelompok ke bawah sesuai urutannya.
++ MENU DIAGNOSIS KESEHATAN (di sidebar "Aksi") dengan grafik keren:
+  - PPPoE paling sering DC: HARIAN / MINGGUAN / BULANAN (grafik batang).
+  - Uptime IP (target yang tampil di widget) bisa dicek di sini: %,
+    status UP/DOWN, grafik mini.
+  - Pemakaian Bandwidth terbanyak (grafik batang). Angka mengikuti
+    total trafik dari router (otomatis reset saat ONT/router reboot) —
+    tidak dicatat terpisah.
+* Statistik DC disimpan per hari (data/dc-history.json, ~40 hari).
+
+
+-----------------------------------------------------------
+v3.8.0  —  Menu Isolir, Monitor SFP, split MikroTik/OLT, nama baru
+-----------------------------------------------------------
++ MENU ISOLIR tersendiri (khusus lisensi berbayar):
+  - Daftar isolir pelanggan (seperti sebelumnya).
+  - "Config Isolir": isi Nama Address-List, IP akses & Port halaman
+    isolir -> aplikasi membuat SCRIPT MikroTik siap paste ke New Terminal
+    (redirect semua trafik IP di address-list ke halaman isolir).
+  - "Halaman Isolir (HTML)": atur judul/pesan/WA, lalu DOWNLOAD isolir.html
+    untuk dipasang di server/STB (IP:Port tujuan).
++ MENU MONITOR SFP tersendiri (di sidebar, atas "Aksi"; lisensi berbayar):
+  - MikroTik/CRS sumber SFP BERDIRI SENDIRI (tidak masuk dashboard).
+  - Baca redaman SFP maks 10 port: RX/TX power (dBm, warna), suhu,
+    tegangan, bias — dari /interface/ethernet/monitor MikroTik.
++ Menu "Jaringan" DIPISAH jadi dua tab: "MikroTik" dan "OLT".
++ Nama default aplikasi diganti "NMS MONITOR NETWORK", sejajar ikon.
+* Fitur Isolir & SFP terkunci di versi Free (wajib lisensi berbayar).
+
+
+-----------------------------------------------------------
+v3.7.4  —  Perbaikan BUG tambah MikroTik/OLT blank + menu SNMP
+-----------------------------------------------------------
+* PERBAIKAN PENTING: di HP, menu "Tambah MikroTik" / "Tambah OLT"
+  sebelumnya BLANK (form tidak muncul). Sudah diperbaiki — form kini
+  tampil penuh di HP maupun web.
++ Menu SNMP OLT: tambah banyak preset merk EPON & GPON.
+  - EPON baru: Ceres, ZLT, Techil, Ruiyan, Netlink, XPON/Realtek,
+    "EPON lainnya" (semua chipset Realtek/BDCOM 3320).
+  - GPON baru: ZiSA, Global, HSAIRPO, Jolink, Realtek, "GPON lainnya".
+  - Total preset OLT jadi 28 merk. Deteksi merk otomatis juga ditambah.
+  - Tetap: "Auto" + "Scan Dalam" bisa menemukan OID redaman merk apa pun.
+
+
+-----------------------------------------------------------
+v3.7.3  —  APK: animasi "Menghubungkan ke IP SERVER NMS"
+-----------------------------------------------------------
++ Saat buka APK & server belum terjangkau, TIDAK lagi layar hitam.
+  Muncul animasi "Menghubungkan ke IP SERVER NMS" (logo + spinner).
+  Bila >10 detik belum konek, tampil tombol COBA LAGI / GANTI ALAMAT
+  SERVER, dan aplikasi tetap mencoba menyambung otomatis.
++ APK dibangun ulang dari sumber (versionCode 4, label NMS MONITOR,
+  ikon "NMS"). Update di atas APK lama jadi bersih.
+
+
+-----------------------------------------------------------
+v3.7.2  —  Perbaikan APK (tidak muncul di layar utama)
+-----------------------------------------------------------
+* Perbaiki APK yang terpasang sukses tapi ikonnya tidak muncul di menu/
+  beranda HP. Penyebab: berkas "resources.arsc" di dalam APK sempat
+  terkompres; kini dikemas benar (Stored + ter-align). Ikon "NMS" tetap.
+  CATATAN: bila sebelumnya sudah pasang APK yang bermasalah, HAPUS DULU
+  (uninstall) aplikasinya, lalu pasang APK v3.7.2 ini.
+
+
+-----------------------------------------------------------
+v3.7.1  —  Dokumen pembeli dibersihkan + contoh alamat APK
+-----------------------------------------------------------
++ BACA-DULU & tutorial TIDAK lagi menyebut keygen. Untuk pembeli cukup
+  "beli KEY ke SODIK GAGEGO (WA 0816794650)" dengan menyebut ID Aplikasi.
+  (Keygen adalah alat pribadi penjual, tidak ikut dalam paket.)
++ Menu Tema > Download Aplikasi: contoh alamat server kini ditulis
+  statis "IP-SERVER:8088" (bukan domain/tunnel yang sedang dipakai).
+
+
+-----------------------------------------------------------
+v3.7.0  —  Ikon APK "NMS", APK disertakan, login default
+-----------------------------------------------------------
++ Ikon aplikasi APK diganti jadi tulisan "NMS" (tanpa simbol sinyal wifi).
++ File APK kini DISERTAKAN dalam paket (full & update). Unduh dari
+  dashboard: Pengaturan > Tema > "Download APK". Update menimpa APK lama
+  (tanda tangan sama), ikon ikut berubah jadi "NMS".
++ Halaman LOGIN menampilkan info login awal: User ADMIN / Sandi 1234,
+  dan footer "NMS BY SODIK GAGEGO @2027".
++ Footer dashboard diubah jadi "NMS BY SODIK GAGEGO @2027".
++ Kredit kecil di sidebar dihapus.
+
+
+-----------------------------------------------------------
+v3.6.0  —  HP: jendela Pengaturan tampil dari atas (layar penuh)
+-----------------------------------------------------------
++ Di HP, jendela PENGATURAN kini tampil LAYAR PENUH dari ATAS (bukan
+  lagi muncul dari bawah). Saat menu diklik, isi tampil mulai dari atas.
++ Dialog kecil lain (mis. edit akun pelanggan) tetap muncul dari bawah.
+
+
+-----------------------------------------------------------
+v3.5.0  —  Uptime & Bandwidth minimalis + DC bisa diset lebih banyak
+-----------------------------------------------------------
++ Widget UPTIME dibuat lebih kecil/simpel: grafik (sparkline) dari 34px
+  jadi 15px, latar kotaknya dihapus, baris lebih rapat — minimalis.
++ Widget MONITOR BANDWIDTH: grafik diperkecil (18px -> 10px), baris ringkas.
++ Widget "DC Hari Ini": jumlah akun yang ditampilkan kini bisa diset
+  sampai 20 (sebelumnya maks 6). Atur di Pengaturan > Jaringan.
+* Tidak ada perubahan fungsi lain.
+
+
+-----------------------------------------------------------
+v3.4.0  —  Menu Pengaturan di HP: isi lebar penuh
+-----------------------------------------------------------
++ Di HP, jendela Pengaturan kini menampilkan DAFTAR MENU dulu. Begitu
+  menu (Buat PPPoE, Jaringan, dll) diklik, menu minggir dan ISI tampil
+  LEBAR PENUH (tidak ciut), lengkap tombol "‹ Menu" untuk kembali.
++ Di komputer/web tetap 2 kolom (menu kiri + isi kanan).
+
+
+-----------------------------------------------------------
+v3.3.0  —  Tab MikroTik/OLT bisa diusap (scroll)
+-----------------------------------------------------------
++ Strip tab MikroTik/OLT di dashboard kini bisa DIUSAP/geser jari
+  untuk melihat MikroTik/OLT lain yang tidak kelihatan.
++ Atur urutan tab (admin) sekarang lewat TAHAN (long-press) dulu,
+  supaya sapuan biasa tidak salah jadi "pindah urutan".
+* Di komputer: scroll pakai trackpad/roda, geser (drag) pakai mouse.
+
+
+-----------------------------------------------------------
+v3.2.0  —  Menu Pengaturan jadi daftar ke bawah
+-----------------------------------------------------------
++ Di jendela PENGATURAN, menu (Buat PPPoE, Jaringan, Tema, Ping & Notif,
+  Akun, Backup, Update, Aplikasi) kini berupa DAFTAR KE BAWAH di kiri,
+  isinya tampil di kanan — tidak lagi berjajar geser ke samping.
+* Fungsi pindah-menu tetap sama.
+
+
+-----------------------------------------------------------
+v3.1.0  —  Penyempurnaan tata letak
+-----------------------------------------------------------
++ Bar atas (HP) kini menampilkan LOGO + NAMA aplikasi (bisa diganti),
+  tidak hanya ikon.
++ Menu "Pengaturan" dipindah ke BAWAH daftar menu (dekat Keluar).
++ Kotak PENCARIAN dipindah ke area Pelanggan — tepat di atas baris
+  "Semua redaman", di bawah filter PPPoE/Static.
++ Tab MikroTik/OLT di dashboard diperkecil lagi (nama dipotong "...")
+  agar lebih banyak (±10) muat sekaligus.
+* Tidak ada perubahan fungsi.
+
+
+-----------------------------------------------------------
+v3.0.0  —  REDESIGN TOTAL TAMPILAN (konsep baru)
+-----------------------------------------------------------
++ Tata letak dirombak dari nol. Komputer/web: MENU di SIDEBAR KIRI
+  (Dashboard, Pelanggan, Pemberitahuan, Tema, Pengaturan, Keluar)
+  + area kerja dengan judul halaman, jam, dan kotak pencarian di atas.
++ HP: bar atas + menu LACI yang digeser dari kiri (tombol ≡).
+  Tampilan HP dan web kini benar-benar beda & pas di tiap layar.
++ KARTU PELANGGAN model baru: avatar inisial + titik status, header
+  dengan garis pemisah, info rapi, dan baris tombol (Buka Router/Ping).
+* Semua fungsi TETAP SAMA (widget, filter, redaman, ping, update data
+  langsung, dll) — hanya tampilan & tata letak yang berubah.
+* Mendukung tema gelap & terang.
+
+-----------------------------------------------------------
+v2.9.0
+-----------------------------------------------------------
++ Widget CPU kini menampilkan SUHU (board & CPU) dan TEGANGAN (Volt)
+  MikroTik. Warna suhu: hijau (sejuk) / kuning (hangat) / merah (panas).
++ Widget baru "KESEHATAN JARINGAN" (diagnosis): skor 0-100 + status
+  SEHAT / PERLU PERHATIAN / BURUK, dihitung dari jumlah akun offline
+  dan banyaknya DC PPPoE dalam 24 jam. Lengkap dengan saran perbaikan.
++ List MikroTik/OLT (tab) di dashboard dibuat lebih KECIL/ringkas,
+  lebih banyak muat di layar HP.
+* Harga lisensi diperbarui:
+    2 MikroTik + 2 OLT    = Rp 150.000
+    5 MikroTik + 5 OLT    = Rp 250.000
+    10 MikroTik + 10 OLT  = Rp 500.000
+    Unlimited NAS         = Rp 1.000.000
+* OID manual: pembagi RX power default 0 (bukan 10). 0 = deteksi otomatis.
+* Ditegaskan: update langsung dari versi lama (mis. 2.3.3) ke versi
+  terbaru cukup 1x, tanpa harus update satu per satu.
+
+
+-----------------------------------------------------------
+v2.8.0
+-----------------------------------------------------------
++ Ganti NAMA aplikasi tampil juga di HALAMAN LOGIN (bukan cuma header).
++ LOGO CUSTOM (unggah gambar PNG/JPG/SVG) tampil di halaman login &
+  header dashboard. Bisa dihapus untuk kembali ke ikon bawaan.
+  Atur di: ⚙ Pengaturan → Tema.
+* Footer dashboard diganti: "NMS MONITOR BY SODIK GAGEGO @2027".
+
+
+-----------------------------------------------------------
+v2.7.0
+-----------------------------------------------------------
++ Akun View bisa dibatasi ke LEBIH DARI SATU lokasi (pilih via chips).
++ Akun View kini benar-benar READ-ONLY: tidak bisa edit apa pun
+  (MikroTik, OLT, akun, PPPoE, tautan ONU) — hanya melihat & monitor.
++ Widget baru "MONITOR BANDWIDTH": pantau real-time hingga 5 interface
+  MikroTik (download/upload) + grafik sparkline. Bisa campur beda MikroTik.
+  Atur di: ⚙ Pengaturan → Ping & Notif → Monitor Bandwidth.
+
+
+-----------------------------------------------------------
+v2.6.2
+-----------------------------------------------------------
++ Widget Uptime diberi GRAFIK ANIMASI (sparkline latency): tinggi batang
+  = latency, warna = status (hijau/kuning/merah). Titik status berdenyut.
+
+
+-----------------------------------------------------------
+v2.6.1
+-----------------------------------------------------------
+* Perbaikan error "Library net-snmp belum terpasang di server".
+  install.sh kini otomatis mengecek & memasang net-snmp bila belum
+  lengkap (untuk fitur OLT). Disarankan deploy lewat file ZIP
+  (upload zip lalu extract di terminal), jangan upload folder
+  node_modules satu per satu (sering putus di tengah).
+
+
+-----------------------------------------------------------
+v2.6.0
+-----------------------------------------------------------
++ Fitur & widget "UPTIME (Ping 24/7)": server ping terus-menerus hingga
+  10 IP/domain dan menghitung PERSENTASE UPTIME. Tiap target tampil
+  status (up/down), latency, dan % uptime. Pakai ICMP, otomatis coba
+  TCP 443/80 bila ICMP diblokir. Tersimpan antar-restart.
+  Atur di: ⚙ Pengaturan → Ping & Notif → Uptime.
+
+
+-----------------------------------------------------------
+v2.5.0
+-----------------------------------------------------------
++ Dukungan OLT EPON & GPON banyak merk pasaran Indonesia (kecuali ZTE):
+    EPON : HSGQ, HIOSO, VSOL, C-Data, BDCOM/Realtek, Jolink, Global,
+           HSAIRPO, Fujitomo, Hi-Focus, ZiSA
+    GPON : Fiberhome, VSOL GPON, C-Data GPON, BDCOM GPON
++ Deteksi otomatis lebih pintar (kenal merk dari sysDescr/sysObjectID
+  dan kata "GPON"). Scan Dalam menelusuri lebih banyak basis enterprise,
+  bisa menemukan OID redaman merk apa pun (EPON/GPON).
+
+
+-----------------------------------------------------------
+v2.4.1
+-----------------------------------------------------------
++ Tiap akun View bisa dipilihkan LOKASI — hanya melihat MikroTik/OLT di
+  lokasi tersebut (dikunci di server, aman). Kosong = lihat semua.
+* Chip filter lokasi di dashboard dibuat lebih kecil (muat di HP).
+
+
+-----------------------------------------------------------
+v2.4.0
+-----------------------------------------------------------
++ Kolom LOKASI/GRUP pada tiap MikroTik & OLT (saat tambah/ubah).
++ FILTER LOKASI di dashboard: kelompokkan & tampilkan MikroTik/OLT per
+  lokasi lewat chip di atas tab. Pilihan tersimpan otomatis.
+
+
+-----------------------------------------------------------
+v2.3.3  (titik awal catatan ini)
+-----------------------------------------------------------
++ Install SATU PERINTAH: cukup upload file ZIP, lalu 1 baris di New
+  Terminal (otomatis extract + pasang Node.js + service auto-nyala + jalan).
++ Tutorial visual (HTML & PDF) dengan gambar langkah WinSCP & terminal.
++ Panduan di menu Aplikasi diperbarui ke metode 1 perintah.
+
+===========================================================
+  Butuh bantuan? WA SODIK GAGEGO — 0816794650
+===========================================================

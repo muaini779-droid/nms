@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keamanan 2 Langkah — NMS</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0a1018;--card:#141f33;--line:#223049;--txt:#e8eef9;--mut:#93a4c2;--blue:#2b6bff;--teal:#22d3a7;--red:#ff6b6b}
+body{font-family:'Segoe UI',system-ui,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;line-height:1.6}
+.box{width:100%;max-width:460px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px}
+.ic{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px}
+h1{font-size:20px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:13px;margin-bottom:18px}
+.state{padding:10px 14px;border-radius:10px;font-size:13.5px;font-weight:600;margin-bottom:16px}
+.state.on{background:rgba(34,211,167,.14);border:1px solid rgba(34,211,167,.4);color:var(--teal)}
+.state.off{background:rgba(255,107,107,.12);border:1px solid rgba(255,107,107,.35);color:#ffb3b3}
+.steps{font-size:13px;color:#c6d3ea;margin:12px 0}
+.steps li{margin:6px 0 6px 18px}
+.keybox{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;text-align:center}
+.keybox small{color:var(--mut);font-size:11px;display:block;margin-bottom:4px}
+.keybox b{font-family:Consolas,monospace;font-size:16px;letter-spacing:2px;color:var(--teal);word-break:break-all}
+label{display:block;font-size:12.5px;color:var(--mut);margin:12px 0 5px}
+input{width:100%;background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--txt);font-size:17px;text-align:center;letter-spacing:4px;font-family:inherit}
+input:focus{outline:none;border-color:var(--blue)}
+button{width:100%;margin-top:14px;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;color:#fff}
+.b-on{background:linear-gradient(135deg,var(--blue),#4f86ff)}
+.b-off{background:linear-gradient(135deg,#c0392b,#e74c3c)}
+.b-gray{background:#1f2c44;border:1px solid var(--line);color:var(--txt)}
+button:hover{filter:brightness(1.08)}
+.msg{margin-top:12px;font-size:13px;min-height:18px}
+.msg.ok{color:var(--teal)}.msg.bad{color:var(--red)}
+.back{display:inline-block;margin-top:16px;color:var(--mut);font-size:13px;text-decoration:none}
+.hide{display:none}
+</style></head>
+<body>
+<div class="box">
+ <div class="ic">🔐</div>
+ <h1>Keamanan 2 Langkah (2FA)</h1>
+ <p class="sub">Lindungi login admin dengan kode dari aplikasi Authenticator (Google Authenticator / Authy).</p>
+
+ <div class="state" id="state">Memeriksa…</div>
+
+ <!-- MODE: AKTIFKAN -->
+ <div id="setupArea" class="hide">
+  <button class="b-on" id="btnSetup" type="button">Mulai Aktifkan 2FA</button>
+
+  <div id="secretArea" class="hide">
+   <div class="steps">
+    Langkah di HP Anda:
+    <ol>
+     <li>Buka <b>Google Authenticator</b> → <b>+</b> → <b>Enter a setup key</b>.</li>
+     <li>Account: bebas (mis. NMS). Key: salin kunci di bawah.</li>
+     <li>Type: <b>Time based</b> → Add.</li>
+    </ol>
+   </div>
+   <div class="keybox"><small>KUNCI RAHASIA (ketik ke Authenticator)</small><b id="secret"></b></div>
+   <label for="otpEnable">Masukkan 6 digit dari Authenticator untuk mengaktifkan</label>
+   <input id="otpEnable" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+   <button class="b-on" id="btnEnable" type="button">Verifikasi &amp; Aktifkan</button>
+  </div>
+ </div>
+
+ <!-- MODE: NONAKTIFKAN -->
+ <div id="offArea" class="hide">
+  <label for="otpDisable">Masukkan kode 6 digit aktif untuk menonaktifkan</label>
+  <input id="otpDisable" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+  <button class="b-off" id="btnDisable" type="button">Nonaktifkan 2FA</button>
+ </div>
+
+ <div class="msg" id="msg"></div>
+ <a class="back" href="/">← Kembali ke aplikasi</a>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i);};
+function msg(t,ok){var m=$('msg');m.className='msg '+(ok?'ok':'bad');m.textContent=t;}
+function load(){
+ fetch('/api/2fa/status').then(function(r){return r.json();}).then(function(j){
+  if(j.enabled){
+   $('state').className='state on';$('state').textContent='✓ 2FA AKTIF — login admin wajib kode.';
+   $('offArea').classList.remove('hide');$('setupArea').classList.add('hide');
+  }else{
+   $('state').className='state off';$('state').textContent='✗ 2FA belum aktif — login hanya password.';
+   $('setupArea').classList.remove('hide');$('offArea').classList.add('hide');
+  }
+ }).catch(function(){msg('Tidak bisa cek status (login admin dulu?)',false);});
+}
+$('btnSetup').addEventListener('click',function(){
+ msg('Membuat kunci…');
+ fetch('/api/2fa/setup',{method:'POST'}).then(function(r){return r.json();}).then(function(j){
+  if(j.secret){$('secret').textContent=j.secret;$('secretArea').classList.remove('hide');$('btnSetup').classList.add('hide');msg('');$('otpEnable').focus();}
+  else msg(j.error||'Gagal (harus login admin)',false);
+ }).catch(function(){msg('Server tidak merespons',false);});
+});
+$('btnEnable').addEventListener('click',function(){
+ fetch('/api/2fa/enable',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({otp:$('otpEnable').value})})
+  .then(function(r){return r.json();}).then(function(j){
+   if(j.ok){msg('✓ 2FA diaktifkan! Login berikutnya butuh kode.',true);setTimeout(load,1200);}
+   else msg(j.error||'Gagal',false);
+  }).catch(function(){msg('Server tidak merespons',false);});
+});
+$('btnDisable').addEventListener('click',function(){
+ fetch('/api/2fa/disable',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({otp:$('otpDisable').value})})
+  .then(function(r){return r.json();}).then(function(j){
+   if(j.ok){msg('2FA dinonaktifkan.',true);$('otpDisable').value='';setTimeout(load,1000);}
+   else msg(j.error||'Gagal',false);
+  }).catch(function(){msg('Server tidak merespons',false);});
+});
+load();
+</script>
+</body></html>

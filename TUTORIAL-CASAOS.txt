@@ -1,0 +1,56 @@
+===================================================================
+ NMS FIBER TRANS NET — CARA PASANG & UPDATE LEWAT CasaOS
+===================================================================
+Semua lewat CasaOS: taruh file di /DATA pakai "Files", lalu jalankan
+satu perintah di "New Terminal". Tidak perlu WinSCP / PuTTY.
+
+(Catatan: untuk Windows / Proxmox / manual, tetap pakai install.sh
+ seperti biasa — tidak berubah.)
+
+-------------------------------------------------------------------
+ A. INSTALL BARU (pakai paket FULL: NMS-FIBER-TRANS-NET-vX.zip)
+-------------------------------------------------------------------
+1. Buka CasaOS -> aplikasi "Files".
+2. Masuk ke folder  /DATA
+3. Upload file  NMS-FIBER-TRANS-NET-vX.X.X.zip  ke /DATA
+4. Buka CasaOS -> "Terminal" / "New Terminal" (login root), tempel:
+
+      cd /DATA && unzip -o NMS-FIBER-TRANS-NET*.zip && cd nms-fiber-trans-net && bash casaos.sh
+
+5. Tunggu sampai muncul "BERHASIL". Buka:  http://IP-STB:8088
+   Login pertama:  ADMIN / 1234
+
+-------------------------------------------------------------------
+ B. UPDATE (pakai paket UPDATE: UPDATE-NMS-vX.zip)  << DATA AMAN
+-------------------------------------------------------------------
+1. CasaOS -> Files -> masuk /DATA
+2. Upload file  UPDATE-NMS-vX.X.X.zip  ke /DATA
+3. CasaOS -> New Terminal, tempel:
+
+      bash /DATA/nms-fiber-trans-net/casaos.sh
+
+   Script otomatis mendeteksi UPDATE-NMS*.zip di /DATA, menerapkannya,
+   dan me-restart service. Folder data pelanggan & kunci .nmsvault
+   TIDAK disentuh (aman).
+4. Di HP: tutup penuh aplikasi lalu buka lagi (tampilan ter-refresh).
+
+   * Alternatif update paling simpel (tanpa terminal sama sekali):
+     buka app -> Pengaturan -> Update -> pilih file UPDATE-NMS-vX.zip.
+
+-------------------------------------------------------------------
+ CATATAN PENTING
+-------------------------------------------------------------------
+- Pakai SATU lokasi saja. Kalau dulu sudah install di /root lalu
+  sekarang install di /DATA, service akan pindah ke /DATA; salin dulu
+  folder  data/  DAN file  .nmsvault  dari /root/nms-fiber-trans-net
+  ke /DATA/nms-fiber-trans-net SEBELUM jalankan, atau pakai menu
+  Backup/Restore di aplikasi. Tanpa .nmsvault, config terenkripsi
+  tidak bisa dibuka.
+- Perintah berguna:
+      systemctl status pppoe-monitor      (lihat status)
+      systemctl restart pppoe-monitor     (restart)
+      journalctl -u pppoe-monitor -f      (lihat log berjalan)
+- Kalau "unzip: command not found": jalankan
+      apt-get update && apt-get install -y unzip
+  lalu ulangi (casaos.sh juga sudah memasang unzip otomatis).
+===================================================================
